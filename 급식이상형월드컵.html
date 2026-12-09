@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘 점심 급식 메뉴 8강 월드컵</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #ffedd5 100%);
+      --card-bg: #ffffff;
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --secondary: #3b82f6;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #fed7aa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 40px rgba(249, 115, 22, 0.14);
+      border: 2px solid #ffffff;
+      text-align: center;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* 화면 전환 */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 1. 메뉴 편집 화면 */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .menu-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff7ed;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+    }
+
+    .emoji-badge {
+      font-size: 1.5rem;
+      width: 36px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .menu-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .menu-input:focus {
+      color: var(--primary);
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: #ef4444;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      background: #fecaca;
+    }
+
+    .add-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .add-input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .add-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-add {
+      background: #ffedd5;
+      color: var(--primary-hover);
+      padding: 0 18px;
+      font-size: 0.95rem;
+    }
+
+    .btn-add:hover {
+      background: #fed7aa;
+    }
+
+    .btn-start {
+      width: 100%;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: white;
+      font-size: 1.25rem;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.32);
+    }
+
+    .helper-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* 2. 토너먼트 대결 화면 */
+    .round-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #d97706;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 2px solid #fde68a;
+      margin-bottom: 22px;
+    }
+
+    .battle-arena {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+    }
+
+    .food-card {
+      flex: 1;
+      background: #ffffff;
+      border: 3px solid #fed7aa;
+      border-radius: 24px;
+      padding: 36px 20px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 250px;
+    }
+
+    .food-card:hover {
+      transform: scale(1.05) translateY(-4px);
+      border-color: var(--primary);
+      background: #fff7ed;
+      box-shadow: 0 16px 32px rgba(249, 115, 22, 0.2);
+    }
+
+    .food-card:nth-child(3):hover {
+      border-color: var(--secondary);
+      background: #eff6ff;
+      box-shadow: 0 16px 32px rgba(59, 130, 246, 0.2);
+    }
+
+    .food-emoji {
+      font-size: 5rem;
+      margin-bottom: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .food-card:hover .food-emoji {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    .food-name {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+
+    .vs-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: white;
+      font-weight: 900;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    /* 3. 우승 결과 화면 */
+    .winner-box {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border: 3px solid #fb923c;
+      border-radius: 24px;
+      padding: 36px 20px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .crown {
+      font-size: 2.5rem;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+
+    .winner-emoji {
+      font-size: 6rem;
+      margin: 10px 0;
+      animation: popWinner 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popWinner {
+      0% { transform: scale(0.3); opacity: 0; }
+      80% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .winner-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #ea580c;
+      margin-bottom: 12px;
+    }
+
+    .winner-comment {
+      background: #ffffff;
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #334155;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-restart {
+      background: var(--secondary);
+      color: white;
+      font-size: 1.15rem;
+      padding: 15px 36px;
+      box-shadow: 0 8px 18px rgba(59, 130, 246, 0.25);
+    }
+
+    .btn-restart:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+
+    /* 축하 이모지 꽃가루 애니메이션 */
+    .confetti-emoji {
+      position: fixed;
+      top: -40px;
+      font-size: 1.8rem;
+      pointer-events: none;
+      z-index: 999;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.7;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .battle-arena { flex-direction: column; gap: 12px; }
+      .food-card { width: 100%; min-height: 170px; padding: 24px 16px; }
+      .food-emoji { font-size: 3.8rem; margin-bottom: 8px; }
+      .food-name { font-size: 1.4rem; }
+      .vs-circle { width: 44px; height: 44px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏆 오늘 점심 급식 메뉴 월드컵</h1>
+      <p>우리 반 최애 급식 원픽을 토너먼트로 뽑아보세요!</p>
+    </header>
+
+    <!-- 1단계: 메뉴 확인 및 커스텀 -->
+    <section id="setupScreen" class="screen active">
+      <p class="helper-text">💡 메뉴 이름을 직접 클릭해 수정하거나, 새 메뉴를 추가해 8강을 맞춰보세요! (현재 <strong id="countText">8</strong>개)</p>
+      <div class="menu-grid" id="menuGrid"></div>
+
+      <div class="add-bar">
+        <input type="text" id="newMenuInput" class="add-input" placeholder="새 급식 메뉴 입력 (예: 떡볶이, 스파게티)" maxlength="15" />
+        <button class="btn btn-add" id="addMenuBtn">+ 추가</button>
+      </div>
+
+      <button class="btn btn-start" id="startBtn">🔥 8강 토너먼트 시작하기!</button>
+    </section>
+
+    <!-- 2단계: 토너먼트 대결 -->
+    <section id="battleScreen" class="screen">
+      <div class="round-badge" id="roundTitle">8강 - 1 / 4 경기</div>
+      <div class="battle-arena">
+        <div class="food-card" id="leftCard">
+          <div class="food-emoji" id="leftEmoji">🍛</div>
+          <div class="food-name" id="leftName">돈까스</div>
+        </div>
+
+        <div class="vs-circle">VS</div>
+
+        <div class="food-card" id="rightCard">
+          <div class="food-emoji" id="rightEmoji">🥩</div>
+          <div class="food-name" id="rightName">제육볶음</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3단계: 최종 우승 -->
+    <section id="winnerScreen" class="screen">
+      <div class="winner-box">
+        <div class="crown">👑</div>
+        <div style="font-weight:800; color:#b45309; font-size:1rem;">오늘의 급식 월드컵 최종 우승!</div>
+        <div class="winner-emoji" id="winnerEmoji">🍛</div>
+        <div class="winner-title" id="winnerName">돈까스</div>
+        <div class="winner-comment" id="winnerComment">급식실 문 열리자마자 1등으로 달려가야 하는 날!</div>
+      </div>
+      <button class="btn btn-restart" id="restartBtn">🔄 다시 하기</button>
+    </section>
+  </div>
+
+  <script>
+    // 기본 메뉴 8종
+    const defaultMenus = [
+      '돈까스',
+      '제육볶음',
+      '마라샹궈',
+      '비빔밥',
+      '치킨마요덮밥',
+      '김치찌개',
+      '햄버거',
+      '볶음우동'
+    ];
+
+    let menus = [...defaultMenus];
+    let currentRoundList = [];
+    let nextRoundList = [];
+    let matchIndex = 0;
+
+    // 메뉴 이름 키워드 기반 자동 이모지 매칭
+    function getFoodEmoji(name) {
+      const n = name.trim();
+      if (n.includes('돈까스') || n.includes('돈가스') || n.includes('카츠')) return '🍛';
+      if (n.includes('제육') || n.includes('고기') || n.includes('삼겹') || n.includes('불고기')) return '🥩';
+      if (n.includes('마라') || n.includes('훠궈') || n.includes('짬뽕')) return '🥘';
+      if (n.includes('비빔밥') || n.includes('덮밥') || n.includes('볶음밥')) return '🍚';
+      if (n.includes('치킨') || n.includes('닭')) return '🍗';
+      if (n.includes('찌개') || n.includes('국') || n.includes('탕')) return '🍲';
+      if (n.includes('햄버거') || n.includes('버거')) return '🍔';
+      if (n.includes('우동') || n.includes('라면') || n.includes('국수') || n.includes('파스타') || n.includes('스파게티')) return '🍜';
+      if (n.includes('떡볶이')) return '🍢';
+      if (n.includes('피자')) return '🍕';
+      if (n.includes('초밥') || n.includes('스시')) return '🍣';
+      if (n.includes('만두')) return '🥟';
+      if (n.includes('샌드위치') || n.includes('토스트')) return '🥪';
+      if (n.includes('샐러드')) return '🥗';
+      return '🍽️';
+    }
+
+    // 우승 한줄 멘트 생성
+    function getWinnerComment(name) {
+      const comments = [
+        `🔥 "${name}" 나오는 날이면 4교시 종 치자마자 급식실 전력 질주 각!`,
+        `😋 오늘 점심은 무조건 "${name}"! 리필까지 야무지게 챙겨 먹자!`,
+        `✨ 우리 반 공식 원픽 "${name}"! 영양사 선생님께 강력 건의해야 할 메뉴!`,
+        `👏 반박 불가 최강 급식 "${name}"! 이 메뉴면 오후 수업 졸음도 싹 달아납니다!`
+      ];
+      return comments[Math.floor(Math.random() * comments.length)];
+    }
+
+    // DOM 요소
+    const setupScreen = document.getElementById('setupScreen');
+    const battleScreen = document.getElementById('battleScreen');
+    const winnerScreen = document.getElementById('winnerScreen');
+    const menuGrid = document.getElementById('menuGrid');
+    const countText = document.getElementById('countText');
+    const newMenuInput = document.getElementById('newMenuInput');
+    const addMenuBtn = document.getElementById('addMenuBtn');
+    const startBtn = document.getElementById('startBtn');
+
+    function showScreen(screen) {
+      [setupScreen, battleScreen, winnerScreen].forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    function renderMenuEditor() {
+      menuGrid.innerHTML = '';
+      countText.textContent = menus.length;
+
+      menus.forEach((menu, index) => {
+        const row = document.createElement('div');
+        row.className = 'menu-item-row';
+
+        const emoji = document.createElement('span');
+        emoji.className = 'emoji-badge';
+        emoji.textContent = getFoodEmoji(menu);
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'menu-input';
+        input.value = menu;
+        input.maxLength = 15;
+        input.addEventListener('input', (e) => {
+          menus[index] = e.target.value;
+          emoji.textContent = getFoodEmoji(e.target.value);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-delete';
+        delBtn.textContent = '✕';
+        delBtn.title = '삭제';
+        delBtn.addEventListener('click', () => {
+          menus.splice(index, 1);
+          renderMenuEditor();
+        });
+
+        row.appendChild(emoji);
+        row.appendChild(input);
+        row.appendChild(delBtn);
+        menuGrid.appendChild(row);
+      });
+    }
+
+    function addMenu() {
+      const val = newMenuInput.value.trim();
+      if (!val) return;
+      if (menus.length >= 8) {
+        alert('8강 월드컵이므로 최대 8개까지만 등록할 수 있어요! 기존 메뉴를 삭제한 뒤 추가해 주세요.');
+        return;
+      }
+      menus.push(val);
+      newMenuInput.value = '';
+      renderMenuEditor();
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startTournament() {
+      const validMenus = menus.map(m => m.trim()).filter(m => m.length > 0);
+      if (validMenus.length !== 8) {
+        alert(`8강 토너먼트를 시작하려면 메뉴가 정확히 8개 있어야 합니다! (현재 ${validMenus.length}개)`);
+        return;
+      }
+
+      currentRoundList = shuffle(validMenus);
+      nextRoundList = [];
+      matchIndex = 0;
+      showScreen(battleScreen);
+      renderMatch();
+    }
+
+    function renderMatch() {
+      const totalMatchesInRound = currentRoundList.length / 2;
+      let roundName = '';
+      if (currentRoundList.length === 8) roundName = '8강전';
+      else if (currentRoundList.length === 4) roundName = '4강 준결승';
+      else if (currentRoundList.length === 2) roundName = '대망의 결승전';
+
+      document.getElementById('roundTitle').textContent =
+        `${roundName} (${matchIndex + 1} / ${totalMatchesInRound} 경기)`;
+
+      const leftItem = currentRoundList[matchIndex * 2];
+      const rightItem = currentRoundList[matchIndex * 2 + 1];
+
+      document.getElementById('leftEmoji').textContent = getFoodEmoji(leftItem);
+      document.getElementById('leftName').textContent = leftItem;
+
+      document.getElementById('rightEmoji').textContent = getFoodEmoji(rightItem);
+      document.getElementById('rightName').textContent = rightItem;
+    }
+
+    function chooseWinner(side) {
+      const selected = side === 'left'
+        ? currentRoundList[matchIndex * 2]
+        : currentRoundList[matchIndex * 2 + 1];
+
+      nextRoundList.push(selected);
+      matchIndex++;
+
+      if (matchIndex >= currentRoundList.length / 2) {
+        if (nextRoundList.length === 1) {
+          // 최종 우승
+          showWinner(nextRoundList[0]);
+          return;
+        }
+        // 다음 라운드로 진출
+        currentRoundList = [...nextRoundList];
+        nextRoundList = [];
+        matchIndex = 0;
+      }
+
+      renderMatch();
+    }
+
+    function showWinner(champion) {
+      document.getElementById('winnerEmoji').textContent = getFoodEmoji(champion);
+      document.getElementById('winnerName').textContent = champion;
+      document.getElementById('winnerComment').textContent = getWinnerComment(champion);
+      showScreen(winnerScreen);
+      launchEmojiConfetti();
+    }
+
+    function launchEmojiConfetti() {
+      const emojis = ['🎉', '🎊', '✨', '🍽️', '🏆', '😋', '🔥'];
+      for (let i = 0; i < 28; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'confetti-emoji';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.animationDuration = (2 + Math.random() * 2) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 4000);
+        }, i * 70);
+      }
+    }
+
+    // 이벤트 연결
+    addMenuBtn.addEventListener('click', addMenu);
+    newMenuInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addMenu();
+    });
+    startBtn.addEventListener('click', startTournament);
+
+    document.getElementById('leftCard').addEventListener('click', () => chooseWinner('left'));
+    document.getElementById('rightCard').addEventListener('click', () => chooseWinner('right'));
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      showScreen(setupScreen);
+      renderMenuEditor();
+    });
+
+    // 초기화
+    renderMenuEditor();
+  </script>
+</body>
+</html>
